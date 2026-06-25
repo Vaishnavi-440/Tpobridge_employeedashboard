@@ -275,16 +275,16 @@ function MoreMenu({ row, onEdit, onDelete, onClose }: { row: LinkRow; onEdit: ()
 // ─── Stat Card ────────────────────────────────────────────────────────
 function StatCard({ icon: Icon, label, value, delta, tone }: { icon: any; label: string; value: string; delta: string; tone: { bg: string; text: string } }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className="flex items-start gap-4">
-        <div className={`grid h-12 w-12 place-items-center rounded-xl ${tone.bg}`}>
-          <Icon className={`h-6 w-6 ${tone.text}`} />
+<div className="group relative overflow-hidden rounded-xl border border-slate-200/70 bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-lg">
+<div className="flex items-start gap-3">
+        <div className={`grid h-9 w-9 place-items-center rounded-lg ${tone.bg}`}>
+          <Icon className={`h-4.5 w-4.5 ${tone.text}`} />
         </div>
         <div className="flex-1">
-          <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">{value}</p>
-          <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-            <TrendingUp className="h-3.5 w-3.5" /> {delta} <span className="text-slate-400 font-normal">vs last month</span>
+          <p className="text-xs text-slate-500">{label}</p>
+          <p className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900">{value}</p>
+          <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600">
+            <TrendingUp className="h-3 w-3" /> {delta} <span className="text-slate-400 font-normal">vs last month</span>
           </p>
         </div>
       </div>

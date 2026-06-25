@@ -342,8 +342,20 @@ export default function ProfileSettingPage() {
   };
 
   const handleSave = () => {
-    setToast("Profile saved successfully!");
-  };
+  if (
+    !form.fullName.trim() ||
+    !form.companyName.trim() ||
+    !form.email.trim() ||
+    !form.phone.trim() ||
+    !form.linkedin.trim() ||
+    !form.companyDescription.trim()
+  ) {
+    setToast("Please fill all mandatory fields before proceeding.");
+    return;
+  }
+
+  setToast("Profile saved successfully!");
+};
 
   const navItems: { id: Section; icon: any; label: string; sublabel: string }[] = [
     { id: "personal", icon: User, label: "Personal Info", sublabel: "Name, email, contact details" },
@@ -351,7 +363,14 @@ export default function ProfileSettingPage() {
     { id: "security", icon: Shield, label: "Security & Access", sublabel: "Password & permissions" },
   ];
 
-  const completionFields = [form.fullName, form.email, form.phone, form.companyName, form.companyDescription];
+  const completionFields = [
+  form.fullName,
+  form.companyName,
+  form.email,
+  form.phone,
+  form.linkedin,
+  form.companyDescription
+];
   const completion = Math.round((completionFields.filter(Boolean).length / completionFields.length) * 100);
 
   return (
@@ -361,8 +380,7 @@ export default function ProfileSettingPage() {
       {showVerified && <VerifiedModal title="Account Verified!" onClose={() => setShowVerified(false)} />}
       {toast && <SaveToast msg={toast} onDone={() => setToast(null)} />}
 
-      <div className="max-w-5xl mx-auto px-6 py-10">
-
+      <div className="max-w-[1800px] mx-auto px-8 py-10">
         {/* Page Header */}
         <div className="flex items-center gap-3 mb-8">
           <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-md" style={{ background: "linear-gradient(135deg,#6366f1,#3b82f6)" }}>
@@ -395,7 +413,7 @@ export default function ProfileSettingPage() {
                 />
               </div>
               <p className="text-[11px] text-slate-400 mt-2">
-                {completion < 100 ? `${5 - completionFields.filter(Boolean).length} field(s) remaining` : "Profile complete!"}
+                {completion < 100 ? `${6 - completionFields.filter(Boolean).length} field(s) remaining` : "Profile complete!"}
               </p>
             </div>
 

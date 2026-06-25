@@ -102,24 +102,22 @@ export default function HiringRequestsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-fuchsia-50/30">
+    <div className="min-h-screen w-full bg-gradient-to-b from-slate-50 via-white to-slate-50">
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-blue-700 to-fuchsia-600" />
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-fuchsia-400/30 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 right-0 w-[28rem] h-[28rem] bg-blue-400/30 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-white" />
         <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: "radial-gradient(white 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
 
         <div className="relative px-6 lg:px-10 py-14">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-white text-[11px] font-bold tracking-[0.18em] border border-white/20">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                 <Sparkles className="w-3.5 h-3.5" /> HIRING REQUESTS
               </span>
-              <h1 className="mt-4 text-4xl lg:text-5xl font-black text-white leading-[1.05] tracking-tight">
-                Every campus conversation, <span className="text-fuchsia-200">in one inbox.</span>
+              <h1 className="mt-4 text-2xl lg:text-3xl font-bold tracking-tight text-slate-900">
+                Every campus conversation, <span className="text-slate-600">in one inbox.</span>
               </h1>
-              <p className="mt-4 text-blue-100 text-base lg:text-lg max-w-xl">
+              <p className="mt-4 text-slate-600 text-base lg:text-lg max-w-xl">
                 Track and manage your recruitment initiatives with partner colleges — from the first ping to the final offer.
               </p>
 
@@ -155,7 +153,7 @@ export default function HiringRequestsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by college, role, or location…"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-200 outline-none text-sm text-slate-800 placeholder:text-slate-400"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-3 text-sm text-slate-700 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -171,8 +169,8 @@ export default function HiringRequestsPage() {
                   className={
                     "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold tracking-wide uppercase transition " +
                     (active
-                      ? "bg-gradient-to-r from-blue-600 via-fuchsia-600 to-blue-700 text-white shadow-md shadow-blue-500/30"
-                      : "bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-blue-700")
+                      ? "bg-white text-blue-600 shadow-sm ring-1 ring-slate-200 shadow-md shadow-blue-500/30"
+                      : "text-slate-500 hover:text-slate-700 hover:border-blue-300 hover:text-blue-700")
                   }
                 >
                   {t.label}
@@ -211,20 +209,26 @@ function KpiTile({
   icon: Icon,
   label,
   value,
-  accent,
 }: {
   icon: typeof Inbox;
   label: string;
   value: string;
-  accent: string;
+  accent?: string;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${accent} backdrop-blur p-4`}>
+    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:shadow-lg">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-white/80">{label}</span>
-        <Icon className="w-4 h-4 text-white/80" />
+        <span className="text-sm text-slate-500">
+          {label}
+        </span>
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-blue-50">
+   <Icon className="w-5 h-5 text-blue-600" />
+</div>
       </div>
-      <div className="mt-2 text-3xl font-black text-white tabular-nums">{value}</div>
+
+      <div className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">
+        {value}
+      </div>
     </div>
   );
 }
@@ -234,9 +238,9 @@ function RequestCard({ request }: { request: Request }) {
   const Icon = meta.icon;
 
   return (
-    <article className="group relative bg-white rounded-2xl border border-slate-200 hover:border-blue-300 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition overflow-hidden">
+    <article className="group relative bg-white rounded-2xl border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:bg-slate-50/60 hover:shadow-lg">
       {/* gradient top bar */}
-      <div className={`h-1.5 w-full bg-gradient-to-r ${request.brandColor}`} />
+      
 
       <div className="p-5">
         <div className="flex items-start gap-4">

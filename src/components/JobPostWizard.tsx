@@ -35,8 +35,8 @@ interface JobPostData {
 
 const initial: JobPostData = {
   title: "",
-  industry: "Information Technology",
-  jobFunction: "Software Engineering",
+ industry: "",
+  jobFunction: "",
   experienceType: "experienced",
   logo: null,
   minExp: "1",
@@ -63,18 +63,99 @@ const STEPS = [
   { id: 2, label: "Details", icon: FileText, hint: "Requirements" },
   { id: 3, label: "Publish", icon: Send, hint: "Share & launch" },
 ] as const;
+const INDUSTRIES = [
+  "Information Technology",
+  "Software Development",
+  "Artificial Intelligence & Machine Learning",
+  "Cybersecurity",
+  "Cloud Computing",
+  "Data Analytics",
+  "FinTech",
+  "Banking & Financial Services",
+  "Healthcare",
+  "Education",
+  "EdTech",
+  "Telecommunications",
+  "Manufacturing",
+  "Automotive",
+  "E-Commerce",
+  "Retail",
+  "Digital Marketing",
+  "Media & Entertainment",
+  "Consulting",
+  "Human Resources",
+  "Real Estate",
+  "Construction",
+  "Hospitality",
+  "Travel & Tourism",
+  "Government",
+  "Non-Profit",
+  "Others",
+];
 
+const JOB_FUNCTIONS = [
+  "Software Engineering",
+  "Frontend Development",
+  "Backend Development",
+  "Full Stack Development",
+  "Mobile App Development",
+  "DevOps Engineering",
+  "Cloud Engineering",
+  "Data Science",
+  "Machine Learning Engineering",
+  "Cybersecurity",
+  "QA / Testing",
+  "UI/UX Design",
+  "Product Management",
+  "Project Management",
+  "Business Analysis",
+  "Digital Marketing",
+  "Sales",
+  "Business Development",
+  "Customer Support",
+  "Human Resources",
+  "Talent Acquisition",
+  "Finance",
+  "Operations",
+  "Research & Development",
+  "Mechanical Engineering",
+  "Electrical Engineering",
+  "Civil Engineering",
+  "Embedded Systems",
+  "Others",
+];
 export default function JobPostWizard() {
   const [step, setStep] = useState<Step>(1);
   const [data, setData] = useState<JobPostData>(initial);
   const [skillInput, setSkillInput] = useState("");
   const [respInput, setRespInput] = useState("");
   const [published, setPublished] = useState(false);
-
+  const [showErrors, setShowErrors] = useState(false);
   const update = <K extends keyof JobPostData>(k: K, v: JobPostData[K]) =>
     setData((d) => ({ ...d, [k]: v }));
 
-  const next = () => setStep((s) => (s < 3 ? ((s + 1) as Step) : s));
+  const next = () => {
+  if (step === 1) {
+    setShowErrors(true);
+    if (!data.title.trim() || !data.industry.trim() || !data.jobFunction.trim()) {
+      return;
+    }
+  }
+  if (step === 2) {
+    setShowErrors(true);
+    if (!data.description.trim() || !data.location.trim()) {
+      return;
+    }
+  }
+  if (step === 3) {
+    setShowErrors(true);
+    if (!data.deadline) {
+      return;
+    }
+  }
+  setShowErrors(false);
+  setStep((s) => (s < 3 ? ((s + 1) as Step) : s));
+};
   const back = () => setStep((s) => (s > 1 ? ((s - 1) as Step) : s));
 
   if (published) return <PublishedSuccess data={data} onReset={() => { setData(initial); setStep(1); setPublished(false); }} />;
@@ -143,9 +224,9 @@ export default function JobPostWizard() {
       </div>
 
       {/* Body */}
-      <div className="grid lg:grid-cols-[1fr_320px] gap-6">
+      <div className="w-full">
         <div>
-          {step === 1 && <Step1 data={data} update={update} />}
+          {step === 1 && <Step1 data={data} update={update} showErrors={showErrors} />}
           {step === 2 && (
             <Step2
               data={data}
@@ -154,9 +235,10 @@ export default function JobPostWizard() {
               setSkillInput={setSkillInput}
               respInput={respInput}
               setRespInput={setRespInput}
+              showErrors={showErrors}
             />
           )}
-          {step === 3 && <Step3 data={data} update={update} />}
+          {step === 3 && <Step3 data={data} update={update} showErrors={showErrors} />}
 
           {/* Footer actions */}
           <div className="mt-6 flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -182,52 +264,112 @@ export default function JobPostWizard() {
                     <Eye size={16} /> Preview Link
                   </button>
                   <button
-                    onClick={() => setPublished(true)}
-                    className="px-5 py-2.5 rounded-xl font-semibold text-sm text-white inline-flex items-center gap-2 shadow-lg hover:shadow-xl hover:scale-[1.02] transition"
-                    style={{ background: "linear-gradient(135deg,#059669,#1d4ed8)" }}
-                  >
-                    <Check size={16} /> Publish Job Post
-                  </button>
+  onClick={() => {
+    setShowErrors(true);
+
+    if (!data.deadline) {
+      return;
+    }
+
+    setPublished(true);
+  }}
+  className="px-5 py-2.5 rounded-xl font-semibold text-sm text-white inline-flex items-center gap-2 shadow-lg hover:shadow-xl hover:scale-[1.02] transition"
+  style={{ background: "linear-gradient(135deg,#059669,#1d4ed8)" }}
+>
+  <Check size={16} /> Publish Job Post
+</button>
                 </>
               )}
             </div>
           </div>
         </div>
-
-        {/* Side rail */}
-        <SideRail data={data} />
       </div>
     </div>
   );
 }
 
 // ─── Step 1 ─────────────────────────────────────────────────────────────────
-function Step1({ data, update }: { data: JobPostData; update: <K extends keyof JobPostData>(k: K, v: JobPostData[K]) => void }) {
+function Step1({
+  data,
+  update,
+  showErrors,
+}: {
+  data: JobPostData;
+  update: <K extends keyof JobPostData>(k: K, v: JobPostData[K]) => void;
+  showErrors: boolean;
+}) {
   return (
-    <Card icon={Briefcase} title="Job basics" accent="from-blue-500 to-fuchsia-500">
+    <Card icon={Briefcase} title="Job basics" accent="from-blue-500 to-blue-500">
       <Field label="Job title" required>
-        <input
-          value={data.title}
-          onChange={(e) => update("title", e.target.value)}
-          placeholder="e.g. Software Development Intern"
-          className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
-        />
-      </Field>
+  <input
+    value={data.title}
+    onChange={(e) => update("title", e.target.value)}
+    placeholder="e.g. Software Development Intern"
+    className={`w-full px-4 py-3 rounded-xl border ${
+      showErrors && !data.title.trim()
+        ? "border-red-500"
+        : "border-slate-200"
+    } focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm`}
+  />
+  {showErrors && !data.title.trim() && (
+    <p className="text-red-500 text-xs mt-1">Job title is required</p>
+  )}
+</Field>
       <div className="grid md:grid-cols-2 gap-4">
         <Field label="Industry" required>
-          <input
-            value={data.industry}
-            onChange={(e) => update("industry", e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
-          />
-        </Field>
+  <select
+  value={data.industry}
+  onChange={(e) => update("industry", e.target.value)}
+  className={`w-full px-4 py-3 rounded-xl border ${
+    showErrors && !data.industry
+      ? "border-red-500"
+      : "border-slate-200"
+  } text-sm text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-white`}
+>
+  <option value="" disabled className="text-slate-400">
+    Select industry
+  </option>
+
+  {INDUSTRIES.map((industry) => (
+    <option key={industry} value={industry}>
+      {industry}
+    </option>
+  ))}
+</select>
+  {data.industry === "Others" && (
+    <input
+      placeholder="Enter Industry"
+      className="mt-2 w-full px-4 py-3 rounded-xl border border-slate-200"
+    />
+  )}
+</Field>
         <Field label="Job function" required>
-          <input
-            value={data.jobFunction}
-            onChange={(e) => update("jobFunction", e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
-          />
-        </Field>
+  <select
+  value={data.jobFunction}
+  onChange={(e) => update("jobFunction", e.target.value)}
+  className={`w-full px-4 py-3 rounded-xl border ${
+    showErrors && !data.jobFunction
+      ? "border-red-500"
+      : "border-slate-200"
+  } text-sm text-slate-700 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none bg-white`}
+>
+  <option value="" disabled className="text-slate-400">
+    Select function
+  </option>
+
+  {JOB_FUNCTIONS.map((func) => (
+    <option key={func} value={func}>
+      {func}
+    </option>
+  ))}
+</select>
+  {data.jobFunction === "Others" && (
+    <input
+      placeholder="Enter Job Function"
+      className="mt-2 w-full px-4 py-3 rounded-xl border border-slate-200"
+    />
+  )}
+</Field>
       </div>
 
       <Field label="Experience type" required>
@@ -274,12 +416,13 @@ function Step1({ data, update }: { data: JobPostData; update: <K extends keyof J
 
 // ─── Step 2 ─────────────────────────────────────────────────────────────────
 function Step2({
-  data, update, skillInput, setSkillInput, respInput, setRespInput,
+  data, update, skillInput, setSkillInput, respInput, setRespInput, showErrors,
 }: {
   data: JobPostData;
   update: <K extends keyof JobPostData>(k: K, v: JobPostData[K]) => void;
   skillInput: string; setSkillInput: (s: string) => void;
   respInput: string; setRespInput: (s: string) => void;
+  showErrors: boolean;
 }) {
   const addSkill = () => {
     const v = skillInput.trim();
@@ -294,7 +437,7 @@ function Step2({
 
   return (
     <div className="space-y-5">
-      <Card icon={Clock} title="Experience requirements" accent="from-cyan-500 to-blue-500">
+      <Card icon={Clock} title="Experience requirements" accent="from-blue-500 to-blue-500">
         <div className="grid md:grid-cols-2 gap-4">
           <Field label="Min experience (years)">
             <input
@@ -353,16 +496,23 @@ function Step2({
         </Field>
       </Card>
 
-      <Card icon={FileText} title="Role details" accent="from-pink-500 to-orange-400">
+      <Card icon={FileText} title="Role details" accent="from-blue-500 to-blue-400">
         <Field label="Job description" required>
           <textarea
             value={data.description}
             onChange={(e) => update("description", e.target.value)}
             rows={5}
             placeholder="Describe what the role is about, the team, and what success looks like…"
-            className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm resize-y"
-          />
-        </Field>
+           className={`w-full px-4 py-3 rounded-xl border ${
+      showErrors && !data.description.trim()
+        ? "border-red-500"
+        : "border-slate-200"
+    } focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm resize-y`}
+  />
+  {showErrors && !data.description.trim() && (
+    <p className="text-red-500 text-xs mt-1">Job description is required</p>
+  )}
+</Field>
 
         <div className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed border-slate-200 hover:border-blue-400 transition cursor-pointer">
           <Upload size={16} className="text-slate-500" />
@@ -406,9 +556,16 @@ function Step2({
                 value={data.location}
                 onChange={(e) => update("location", e.target.value)}
                 placeholder="e.g. Pune, Remote, Hybrid"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
+                className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+                showErrors && !data.location.trim()
+                  ? "border-red-500"
+                  : "border-slate-200"
+              } focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm`}
               />
             </div>
+            {showErrors && !data.location.trim() && (
+              <p className="text-red-500 text-xs mt-1">Location is required</p>
+            )}
           </Field>
           <Field label="CTC range">
             <div className="flex items-center gap-2">
@@ -444,7 +601,18 @@ function Step2({
 }
 
 // ─── Step 3 ─────────────────────────────────────────────────────────────────
-function Step3({ data, update }: { data: JobPostData; update: <K extends keyof JobPostData>(k: K, v: JobPostData[K]) => void }) {
+function Step3({
+  data,
+  update,
+  showErrors,
+}: {
+  data: JobPostData;
+  update: <K extends keyof JobPostData>(
+    k: K,
+    v: JobPostData[K]
+  ) => void;
+  showErrors: boolean;
+}) {
   const audiences = [
     { id: "anyone" as const, icon: Globe, title: "Anyone with the link", desc: "Share on LinkedIn, WhatsApp, email — anyone can apply", accent: "from-blue-500 to-pink-500" },
     { id: "connected" as const, icon: GraduationCap, title: "Connected colleges only", desc: "Only TPOs from colleges you are connected with on TPOBridge get notified", accent: "from-cyan-500 to-blue-600" },
@@ -452,7 +620,7 @@ function Step3({ data, update }: { data: JobPostData; update: <K extends keyof J
   ];
 
   return (
-    <Card icon={Send} title="Application settings" accent="from-emerald-500 to-cyan-500">
+    <Card icon={Send} title="Application settings" accent="from-blue-500 to-blue-500">
       <Field label="Application deadline" required>
         <div className="relative">
           <Calendar size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -460,9 +628,16 @@ function Step3({ data, update }: { data: JobPostData; update: <K extends keyof J
             type="date"
             value={data.deadline}
             onChange={(e) => update("deadline", e.target.value)}
-            className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
+            className={`w-full pl-10 pr-4 py-3 rounded-xl border ${
+              showErrors && !data.deadline
+                ? "border-red-500"
+                : "border-slate-200"
+            } focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none text-sm`}
           />
         </div>
+        {showErrors && !data.deadline && (
+          <p className="text-red-500 text-xs mt-1">Application deadline is required</p>
+        )}
       </Field>
 
       <Field label="Who can see and apply?">
@@ -567,61 +742,6 @@ function PublishedSuccess({ data, onReset }: { data: JobPostData; onReset: () =>
         <button onClick={onReset} className="px-5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 inline-flex items-center gap-2">
           <Plus size={16} /> Create another post
         </button>
-      </div>
-    </div>
-  );
-}
-
-// ─── Side rail (live preview) ───────────────────────────────────────────────
-function SideRail({ data }: { data: JobPostData }) {
-  return (
-    <div className="space-y-4">
-      <div className="rounded-2xl p-5 bg-white border border-slate-200 shadow-sm sticky top-4">
-        <div className="flex items-center gap-2 text-xs font-bold text-blue-700 mb-3">
-          <Eye size={14} /> LIVE PREVIEW
-        </div>
-        <div className="rounded-xl p-4 bg-gradient-to-br from-slate-50 to-blue-50 border border-slate-100">
-          <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-pink-500 flex items-center justify-center text-white">
-              <Building2 size={20} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="font-bold text-slate-900 text-sm truncate">{data.title || "Job Title"}</div>
-              <div className="text-xs text-slate-500">{data.jobFunction} · {data.industry}</div>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {data.location && <Pill icon={MapPin}>{data.location}</Pill>}
-            {(data.ctcMin || data.ctcMax) && !data.hideCtc && (
-              <Pill icon={IndianRupee}>{data.ctcMin || "?"}–{data.ctcMax || "?"} LPA</Pill>
-            )}
-            <Pill icon={Clock}>{data.minExp}–{data.maxExp} yrs</Pill>
-          </div>
-          {data.skills.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {data.skills.slice(0, 6).map((s) => (
-                <span key={s} className="px-2 py-0.5 rounded-full text-[10px] font-semibold text-blue-700 bg-blue-100">{s}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="rounded-2xl p-5 bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200">
-        <div className="flex items-center gap-2 mb-2">
-          <Star size={14} className="text-amber-600 fill-amber-500" />
-          <div className="text-xs font-bold text-amber-900">PRO TIP</div>
-        </div>
-        <div className="text-xs text-amber-900/80 leading-relaxed">
-          Posts with a logo and 3+ skills receive <b>2.4× more applications</b>. Add them to stand out.
-        </div>
-      </div>
-
-      <div className="rounded-2xl p-5 bg-white border border-slate-200">
-        <div className="text-xs font-bold text-slate-500 mb-3">WHY USE LINKS</div>
-        <Bullet icon={Target}>Track every applicant in one dashboard</Bullet>
-        <Bullet icon={TrendingUp}>Boost reach via connected TPOs</Bullet>
-        <Bullet icon={Award}>Build a branded recruiter profile</Bullet>
       </div>
     </div>
   );
